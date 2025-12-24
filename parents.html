@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padres de Familia</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .parent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body class="parents-page">
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="window.location.href='home.html'" class="btn btn-primary"> Inicio</button>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <h2>👨‍👩‍👧‍👦 Padres de Familia</h2>
+            <ul id="parentsList" class="calendar-list"></ul>
+
+            <form id="addParentForm" class="mt-2">
+                <input type="text" id="parentName" placeholder="Nombre del padre/madre/tutor" required />
+                <input type="text" id="studentName" placeholder="Nombre del alumno" required />
+                <select id="parentType" required>
+                    <option value="">Seleccione tipo</option>
+                    <option value="Mamá">Mamá</option>
+                    <option value="Papá">Papá</option>
+                    <option value="Tutor Legal">Tutor Legal</option>
+                </select>
+                <input type="text" id="parentContact" placeholder="Contacto (tel/correo)" required />
+                <button type="submit" class="btn btn-primary btn-small">Agregar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('usernameDisplay').textContent = localStorage.getItem('currentUser') || 'Tutor';
+
+        let parents = JSON.parse(localStorage.getItem("parents")) || [];
+        const parentsList = document.getElementById("parentsList");
+        const addParentForm = document.getElementById("addParentForm");
+        const parentName = document.getElementById("parentName");
+        const studentName = document.getElementById("studentName");
+        const parentType = document.getElementById("parentType");
+        const parentContact = document.getElementById("parentContact");
+
+        function renderParents() {
+            parentsList.innerHTML = "";
+            if (parents.length === 0) {
+                parentsList.innerHTML = "<li>No hay padres registrados.</li>";
+            } else {
+                parents.forEach((p, index) => {
+                    const li = document.createElement("li");
+                    li.className = "parent-item";
+                    li.textContent = `${p.name} | Alumno: ${p.student} | Tipo: ${p.type} | Contacto: ${p.contact}`;
+
+                    const deleteBtn = document.createElement("button");
+                    deleteBtn.textContent = "Borrar";
+                    deleteBtn.className = "delete-btn";
+                    deleteBtn.onclick = () => {
+                        parents.splice(index, 1);
+                        localStorage.setItem("parents", JSON.stringify(parents));
+                        renderParents();
+                    };
+
+                    li.appendChild(deleteBtn);
+                    parentsList.appendChild(li);
+                });
+            }
+        }
+
+        addParentForm.addEventListener("submit", e => {
+            e.preventDefault();
+            parents.push({
+                name: parentName.value,
+                student: studentName.value,
+                type: parentType.value,
+                contact: parentContact.value
+            });
+            localStorage.setItem("parents", JSON.stringify(parents));
+            renderParents();
+
+            parentName.value = "";
+            studentName.value = "";
+            parentType.value = "";
+            parentContact.value = "";
+        });
+
+        renderParents();
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+
+</html>

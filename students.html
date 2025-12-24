@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alumnos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body id="students-page" class="students-page">
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="goToHome()" class="btn btn-secondary">← Volver al Inicio</button>
+                <!-- 
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+                 -->
+            </div>
+        </div>
+        <div id="message" class="alert" style="display: none;"></div>
+        <div class="dashboard">
+            <div class="section-header">
+                <h2>👥 Gestión de Alumnos - 5B PROG TM</h2>
+                <div class="header-buttons">
+                    <input type="file" id="importExcel" accept=".xlsx, .xls" style="display:none" />
+                    <button id="btnImportExcel" class="btn btn-primary btn-small">Importar Excel</button>
+                    <button id="btnExportExcel" class="btn btn-primary btn-small">Exportar Excel</button>
+                    <button onclick="showAddStudentForm()" class="btn btn-primary btn-small">+ Agregar Alumno</button>
+                    <button onclick="importarDesdeGoogleSheet()" class="btn btn-primary btn-small">Actualizar desde
+                        Google Sheets</button>
+
+                </div>
+            </div>
+            <div id="studentForm" class="form-container" style="display: none;">
+                <h3 id="formTitle">Agregar Nuevo Alumno</h3>
+                <form id="addStudentForm"> <input type="hidden" id="editStudentId" value="">
+                    <div class="form-row">
+                        <div class="form-group"> <label for="studentName">Nombre completo:</label> <input type="text"
+                                id="studentName" name="studentName" required> </div>
+                        <div class="form-group"> <label for="studentMatricula">Matrícula:</label> <input type="text"
+                                id="studentMatricula" name="studentMatricula" required> </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"> <label for="studentEmail">Email:</label> <input type="email"
+                                id="studentEmail" name="studentEmail"> </div>
+                        <div class="form-group"> <label for="studentPhone">Teléfono:</label> <input type="tel"
+                                id="studentPhone" name="studentPhone"> </div>
+                    </div>
+                    <div class="form-actions"> <button type="button" onclick="hideStudentForm()"
+                            class="btn btn-secondary">Cancelar</button> <button type="submit"
+                            class="btn btn-primary">Guardar Alumno</button> </div>
+                </form>
+            </div>
+            <div class="students-table">
+                <table class="data-table" id="studentsTable">
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th title="Haga clic en el valor para editar">Faltas</th>
+                            <th title="Haga clic en el valor para editar">Reprobadas</th>
+                            <th title="Haga clic en el valor para editar">Promedio</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"> </tbody>
+                </table>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Total Alumnos</h4> <span class="stat-number" id="totalAlumnos">0</span>
+                </div>
+                <div class="stat-card risk">
+                    <h4>En Riesgo</h4> <span class="stat-number" id="totalRiesgo">0</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Promedio Faltas</h4> <span class="stat-number" id="promedioFaltas">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+     <script src="script.js"></script>
+</body>
+
+</html>

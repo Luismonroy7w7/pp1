@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividades por Parciales</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+body.activities-page {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f6fa;
+    color: #333;
+    line-height: 1.6;
+}
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-info .btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.btn-primary {
+    background-color: #273c75;
+    color: #fff;
+}
+.btn-primary:hover { background-color: #192a56; }
+.btn-secondary { background-color: #dcdde1; color: #2f3640; }
+.btn-secondary:hover { background-color: #c8c9cc; }
+.btn-small { font-size: 0.85em; padding: 5px 10px; }
+.dashboard h2 { margin-bottom: 20px; }
+.mt-2 { margin-top: 15px; }
+#addActivityForm input[type="text"], #addActivityForm input[type="file"], #addActivityForm select {
+    padding: 8px 12px;
+    margin-right: 10px;
+    border: 1px solid #dcdde1;
+    border-radius: 5px;
+    font-size: 1em;
+}
+#addActivityForm input:focus, #addActivityForm select:focus {
+    border-color: #273c75;
+    outline: none;
+}
+.calendar-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+.activity-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.activity-item.completed { background-color: #dff9fb; text-decoration: line-through; }
+.activity-item img { max-width: 80px; max-height: 60px; margin-left: 10px; border-radius: 5px; object-fit: cover; }
+.delete-btn { background-color: #e84118; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+.delete-btn:hover { background-color: #c23616; }
+.complete-btn { background-color: #44bd32; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; margin-left: 5px; }
+.complete-btn:hover { background-color: #407a27; }
+
+.logo {
+    height: 150px;      /* Alto base */
+    width: auto;       /* Mantiene proporción */
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+
+</style>
+</head>
+<body class="activities-page">
+<div class="container">
+    <div class="header">
+        <img src="logo.png" alt="Logo TutorOne" class="logo">
+        <div class="user-info">
+            Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+            <button onclick="window.location.href='home.html'" class="btn btn-primary">Inicio</button>
+<!-- 
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+                 -->        </div>
+    </div>
+
+    <div class="dashboard">
+        <h2>📝 Actividades de los Parciales</h2>
+
+        <form id="addActivityForm" class="mt-2">
+            <select id="activityParcial" required>
+                <option value="">Selecciona un parcial</option>
+                <option value="Parcial 1">Parcial 1</option>
+                <option value="Parcial 2">Parcial 2</option>
+                <option value="Parcial 3">Parcial 3</option>
+            </select>
+            <input type="text" id="activityText" placeholder="Descripción de la actividad" required />
+            <input type="file" id="activityImage" accept="image/*" />
+            <button type="submit" class="btn btn-primary btn-small">Agregar Actividad</button>
+        </form>
+
+        <div id="activitiesContainer" class="mt-2"></div>
+    </div>
+</div>
+
+<script>
+document.getElementById('usernameDisplay').textContent = localStorage.getItem('currentUser') || 'Tutor';
+function logout() { localStorage.removeItem('currentUser'); window.location.href='login.html'; }
+
+let activities = JSON.parse(localStorage.getItem("activities")) || [];
+
+function renderActivities() {
+    const container = document.getElementById("activitiesContainer");
+    container.innerHTML = "";
+    const parciales = ["Parcial 1", "Parcial 2", "Parcial 3"];
+
+    parciales.forEach(parcial => {
+        const parcialActivities = activities.filter(a => a.parcial === parcial);
+        const div = document.createElement("div");
+        div.innerHTML = `<h3>${parcial}</h3>`;
+        const ul = document.createElement("ul");
+        ul.className = "calendar-list";
+
+        if (parcialActivities.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "No hay actividades en este parcial.";
+            ul.appendChild(li);
+        } else {
+            parcialActivities.forEach((act, index) => {
+                const li = document.createElement("li");
+                li.className = "activity-item";
+                if (act.completed) li.classList.add("completed");
+
+                const contentDiv = document.createElement("div");
+                contentDiv.textContent = act.text;
+                if (act.image) {
+                    const img = document.createElement("img");
+                    img.src = act.image;
+                    contentDiv.appendChild(img);
+                }
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Borrar";
+                deleteBtn.className = "delete-btn";
+                deleteBtn.onclick = () => {
+                    activities.splice(activities.indexOf(act), 1);
+                    localStorage.setItem("activities", JSON.stringify(activities));
+                    renderActivities();
+                };
+
+                const completeBtn = document.createElement("button");
+                completeBtn.textContent = act.completed ? "Desmarcar" : "Completo";
+                completeBtn.className = "complete-btn";
+                completeBtn.onclick = () => {
+                    act.completed = !act.completed;
+                    localStorage.setItem("activities", JSON.stringify(activities));
+                    renderActivities();
+                };
+
+                li.appendChild(contentDiv);
+                li.appendChild(deleteBtn);
+                li.appendChild(completeBtn);
+                ul.appendChild(li);
+            });
+        }
+
+        div.appendChild(ul);
+        container.appendChild(div);
+    });
+}
+
+document.getElementById("addActivityForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const text = document.getElementById("activityText").value;
+    const parcial = document.getElementById("activityParcial").value;
+    if (!text || !parcial) return;
+
+    const file = document.getElementById("activityImage").files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            activities.push({ text, parcial, image: e.target.result, completed: false });
+            localStorage.setItem("activities", JSON.stringify(activities));
+            renderActivities();
+        };
+        reader.readAsDataURL(file);
+    } else {
+        activities.push({ text, parcial, image: null, completed: false });
+        localStorage.setItem("activities", JSON.stringify(activities));
+        renderActivities();
+    }
+
+    document.getElementById("activityText").value = "";
+    document.getElementById("activityImage").value = "";
+    document.getElementById("activityParcial").value = "";
+});
+
+renderActivities();
+</script>
+</body>
+</html>

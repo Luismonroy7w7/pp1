@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registro </title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="register-page"> <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                
+                            <img src="logo.png" alt="Logo TutorOne" class="logo">
+
+                <p>Crear nueva cuenta</p>
+            </div>
+            
+            <div id="register-alert" class="alert" style="display: none;"></div> 
+            
+            <form id="register-form" class="login-form"> 
+                <div class="form-group">
+                    <label for="register-username" class="form-label">Usuario</label>
+                    <input type="text" id="register-username" name="username" class="form-input" placeholder="Mínimo 3 caracteres" required> 
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password" class="form-label">Contraseña</label>
+                    <div class="password-input-container">
+                        <input type="password" id="register-password" name="password" class="form-input password-input" placeholder="Mínimo 4 caracteres" required> 
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password" class="form-label">Confirmar Contraseña</label>
+                    <div class="password-input-container">
+                        <input type="password" id="confirm-password" name="confirm_password" class="form-input password-input" placeholder="Repite tu contraseña" required> 
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">
+                    <span class="btn-text">Crear Cuenta</span>
+                    <span class="btn-loader" style="display: none;">⏳</span>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>¿Ya tienes cuenta? <a href="login.html" class="register-link">Inicia sesión aquí</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesoría - TutorOne</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="asesoria-page">
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="window.location.href='home.html'" class="btn btn-secondary">Inicio</button>
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <h2>📝 Registro de Asesoría</h2>
+
+            <div class="module-card">
+                <h3>Datos de la Asesoría</h3>
+
+                <div class="form-group">
+                    <label for="materiaAsesoria">Materia de Asesoría:</label>
+                    <input type="text" id="materiaAsesoria" placeholder="Escribe la materia" />
+                </div>
+
+                <div class="form-group">
+                    <label for="totalAlumnasAsesoria">Número total de alumnas en asesorías:</label>
+                    <input type="number" id="totalAlumnasAsesoria" min="0" placeholder="0" />
+                </div>
+
+                <div class="form-group">
+                    <label for="totalAlumnosAsesoria">Número total de alumnos en asesorías:</label>
+                    <input type="number" id="totalAlumnosAsesoria" min="0" placeholder="0" />
+                </div>
+
+                <div class="form-group">
+                    <label for="registradoPor">Registrado por (nombre del tutor):</label>
+                    <input type="text" id="registradoPor" placeholder="Tu nombre completo" />
+                </div>
+
+                <div class="card-footer-small">
+                    <button id="guardarAsesoria" class="btn btn-primary">Guardar Asesoría</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('usernameDisplay').textContent = localStorage.getItem('currentUser') || 'Tutor';
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const materia = localStorage.getItem('materiaAsesoria');
+            const totalAlumnas = localStorage.getItem('totalAlumnasAsesoria');
+            const totalAlumnos = localStorage.getItem('totalAlumnosAsesoria');
+            const registradoPor = localStorage.getItem('registradoPor');
+
+            if (materia) document.getElementById('materiaAsesoria').value = materia;
+            if (totalAlumnas) document.getElementById('totalAlumnasAsesoria').value = totalAlumnas;
+            if (totalAlumnos) document.getElementById('totalAlumnosAsesoria').value = totalAlumnos;
+            if (registradoPor) document.getElementById('registradoPor').value = registradoPor;
+        });
+
+        document.getElementById('guardarAsesoria').addEventListener('click', () => {
+            const materia = document.getElementById('materiaAsesoria').value;
+            const totalAlumnas = document.getElementById('totalAlumnasAsesoria').value;
+            const totalAlumnos = document.getElementById('totalAlumnosAsesoria').value;
+            const registradoPor = document.getElementById('registradoPor').value;
+
+            localStorage.setItem('materiaAsesoria', materia);
+            localStorage.setItem('totalAlumnasAsesoria', totalAlumnas);
+            localStorage.setItem('totalAlumnosAsesoria', totalAlumnos);
+            localStorage.setItem('registradoPor', registradoPor);
+
+        });
+    </script>
+</body>
+
+</html>

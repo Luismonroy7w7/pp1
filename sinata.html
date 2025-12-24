@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINATA - TutorOne</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .risk-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table th, .data-table td {
+            border: 1px solid #dcdde1;
+            padding: 10px;
+            text-align: center;
+        }
+        .critico { background-color: #ffcccc; }
+        .alto { background-color: #ffe5cc; }
+        .moderado { background-color: #fff5cc; }
+        .text-center { text-align: center; }
+        .logo {
+            height: 150px;
+            width: auto;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-secondary {
+            background: #dcdde1;
+            color: #2f3640;
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-secondary:hover {
+            background: #c8c9cc;
+        }
+    </style>
+</head>
+
+<body class="sinata-page">
+<div class="container">
+    <div class="header">
+        <img src="logo.png" alt="Logo TutorOne" class="logo">
+        <div class="user-info">
+            Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+            <button onclick="goToHome()" class="btn btn-secondary">Inicio</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <h2>🖥️ SINATA - Herramientas Académicas</h2>
+
+        <!-- PAT -->
+        <div class="module-card">
+            <h3>PAT</h3>
+            <div class="form-group">
+                <label for="objetivoGeneral">Objetivo general:</label>
+                <textarea id="objetivoGeneral"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="actividades">Actividades a realizar:</label>
+                <textarea id="actividades"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="materiales">Materiales en curso:</label>
+                <textarea id="materiales"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="elaboro">Elaboró (nombre completo del tutor):</label>
+                <input type="text" id="elaboro">
+            </div>
+        </div>
+
+        <!-- Canalización -->
+        <div class="module-card">
+            <h3>Canalización a Orientación Educativa</h3>
+            <div id="orientationReferral"></div>
+        </div>
+
+        <!-- Alumnos en Riesgo -->
+        <div class="module-card risk-card">
+            <h3>Análisis académico</h3>
+            <div class="risk-table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Matrícula</th>
+                            <th>Nombre</th>
+                            <th>Promedio</th>
+                            <th>Faltas</th>
+                            <th>Observaciones</th>
+                            <th>Reprobadas</th>
+                            <th>Riesgo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allRiskStudentsTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Canalización por Tutor -->
+        <div class="module-card">
+            <h3>Canalización por Tutor</h3>
+            <div class="form-group">
+                <label>Total de alumnas canalizadas:</label>
+                <input type="number" id="totalAlumnas" min="0">
+            </div>
+            <div class="form-group">
+                <label>Total de alumnos canalizados:</label>
+                <input type="number" id="totalAlumnos" min="0">
+            </div>
+            <div class="form-group">
+                <label>Semestre:</label>
+                <input type="number" id="semestre" min="0">
+            </div>
+        </div>
+
+        <!-- Registro de Asesoría -->
+        <h2>📝 Registro de Asesoría</h2>
+        <div class="module-card">
+            <div class="form-group">
+                <label>Materia:</label>
+                <input type="text" id="materiaAsesoria">
+            </div>
+            <div class="form-group">
+                <label>Número de alumnas:</label>
+                <input type="number" id="totalAlumnasAsesoria" min="0">
+            </div>
+            <div class="form-group">
+                <label>Número de alumnos:</label>
+                <input type="number" id="totalAlumnosAsesoria" min="0">
+            </div>
+            <div class="form-group">
+                <label>Registrado por:</label>
+                <input type="text" id="registradoPor">
+            </div>
+
+            <div class="card-footer-small">
+                <button id="guardarAsesoria" class="btn btn-primary">Guardar Asesoría</button>
+            </div>
+        </div>
+
+        <!-- Historial -->
+        <div class="module-card">
+            <h3>Historial de Asesorías</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Materia</th>
+                        <th>Alumnas</th>
+                        <th>Alumnos</th>
+                        <th>Registrado por</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyTablaAsesorias">
+                    <tr>
+                        <td colspan="6" class="text-center">No hay asesorías</td>
+                    </tr>
+                </tbody>
+            </table>
+            <button id="eliminarTodo" class="btn btn-danger btn-small" style="margin-top:10px;">
+                Eliminar todo
+            </button>
+        </div>
+
+        <div class="card-footer-small">
+            <button onclick="window.location.href='http://168.255.153.222/course/index.php?categoryid=2'" class="btn btn-primary btn-small">
+                SINATA
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('usernameDisplay').textContent =
+    localStorage.getItem('currentUser') || 'Tutor';
+
+function goToHome() {
+    window.location.href = "home.html";
+}
+
+function calcularRiesgo(promedio, faltas, observaciones, reprobadas) {
+    promedio = Number(promedio) || 0;
+    faltas = Number(faltas) || 0;
+    observaciones = Number(observaciones) || 0;
+    reprobadas = Number(reprobadas) || 0;
+
+    if (reprobadas >= 2 || faltas > 3 || observaciones > 3 || promedio < 6) {
+        return { texto: "Crítico", color: "🔴", clase: "critico" };
+    }
+    if (reprobadas === 1 || faltas === 3 || observaciones === 3) {
+        return { texto: "Alto", color: "🟠", clase: "alto" };
+    }
+    if (faltas === 2 || observaciones === 2) {
+        return { texto: "Moderado", color: "🟡", clase: "moderado" };
+    }
+    return { texto: "Normal", color: "🟢", clase: "normal" };
+}
+
+function renderSinataInfo() {
+    const students = JSON.parse(localStorage.getItem("students")) || [];
+
+    const referralDiv = document.getElementById("orientationReferral");
+    referralDiv.innerHTML = "";
+
+    const concepts = [
+        { name: "Bajo rendimiento académico", filter: s => s.promedio < 6 },
+        { name: "Problemas de asistencia", filter: s => s.faltas > 3 },
+        { name: "Observaciones conductuales", filter: s => (s.observaciones?.length || 0) > 0 }
+    ];
+
+    let any = false;
+
+    concepts.forEach(concept => {
+        const list = students.filter(concept.filter);
+        if (list.length > 0) {
+            any = true;
+            const h4 = document.createElement("h4");
+            h4.textContent = concept.name;
+            referralDiv.appendChild(h4);
+
+            const ul = document.createElement("ul");
+            list.forEach(s => {
+                const li = document.createElement("li");
+                li.textContent = `${s.nombre} | Prom: ${s.promedio} | Faltas: ${s.faltas} | Obs: ${s.observaciones?.length || 0} | Reprobadas: ${s.reprobadas}`;
+                ul.appendChild(li);
+            });
+            referralDiv.appendChild(ul);
+        }
+    });
+
+    if (!any) referralDiv.textContent = "No se requiere canalización por el momento.";
+
+    const tableBody = document.getElementById("allRiskStudentsTableBody");
+    tableBody.innerHTML = "";
+
+    const riesgoLista = students.filter(s => {
+        const r = calcularRiesgo(s.promedio, s.faltas, s.observaciones?.length || 0, s.reprobadas);
+        return r.texto !== "Normal";
+    });
+
+    if (riesgoLista.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="7" class="text-center">No hay alumnos en riesgo</td></tr>`;
+        return;
+    }
+
+    riesgoLista.forEach(s => {
+        const r = calcularRiesgo(s.promedio, s.faltas, s.observaciones?.length || 0, s.reprobadas);
+        const tr = document.createElement("tr");
+        tr.className = r.clase;
+        tr.innerHTML = `
+            <td>${s.matricula || "-"}</td>
+            <td>${s.nombre}</td>
+            <td>${Number(s.promedio || 0).toFixed(1)}</td>
+            <td>${Number(s.faltas || 0)}</td>
+            <td>${s.observaciones?.length || 0}</td>
+            <td>${s.reprobadas || 0}</td>
+            <td>${r.color} ${r.texto}</td>
+        `;
+        tableBody.appendChild(tr);
+    });
+}
+
+function cargarAsesorias() {
+    const lista = JSON.parse(localStorage.getItem("asesorias")) || [];
+    const tbody = document.getElementById("bodyTablaAsesorias");
+    tbody.innerHTML = "";
+
+    if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center">No hay asesorías registradas</td></tr>`;
+        return;
+    }
+
+    lista.forEach((a, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${a.fecha}</td>
+            <td>${a.materia}</td>
+            <td>${a.alumnas}</td>
+            <td>${a.alumnos}</td>
+            <td>${a.registradoPor}</td>
+            <td><button onclick="eliminarAsesoria(${i})">🗑️</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+function eliminarAsesoria(index) {
+    const lista = JSON.parse(localStorage.getItem("asesorias")) || [];
+    lista.splice(index, 1);
+    localStorage.setItem("asesorias", JSON.stringify(lista));
+    cargarAsesorias();
+}
+
+function renderTodo() {
+    renderSinataInfo();
+    cargarAsesorias();
+}
+
+document.getElementById("guardarAsesoria").onclick = () => {
+    const lista = JSON.parse(localStorage.getItem("asesorias")) || [];
+
+    lista.push({
+        fecha: new Date().toLocaleString(),
+        materia: document.getElementById("materiaAsesoria").value,
+        alumnas: document.getElementById("totalAlumnasAsesoria").value,
+        alumnos: document.getElementById("totalAlumnosAsesoria").value,
+        registradoPor: document.getElementById("registradoPor").value
+    });
+
+    localStorage.setItem("asesorias", JSON.stringify(lista));
+    cargarAsesorias();
+};
+
+document.getElementById("eliminarTodo").onclick = () => {
+    if (confirm("¿Eliminar todo?")) {
+        localStorage.removeItem("asesorias");
+        cargarAsesorias();
+    }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    renderTodo();
+});
+</script>
+
+</body>
+</html>

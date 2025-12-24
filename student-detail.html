@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body id="student-detail-page">
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+
+            <div class="user-info">
+                <button onclick="goToStudents()" class="btn btn-secondary">← Volver a Alumnos</button>
+                                                        <!-- Padres de Familia
+
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+                -->
+            </div>
+        </div>
+
+        <div id="message" class="alert" style="display:none;"></div>
+
+        <div class="dashboard">
+            <div class="student-profile">
+
+                <div class="profile-header">
+                    <div class="profile-info">
+                        <h2 id="detailName">Nombre del Alumno</h2>
+                        <p class="matricula">Matrícula: <span id="detailMatricula"></span></p>
+                        <p class="contact-info">Email: <span id="detailEmail"></span></p>
+                        <p class="contact-info">Teléfono: <span id="detailPhone"></span></p>
+                    </div>
+
+                    <div class="profile-actions">
+                                       
+                        <button onclick="openModal('addGradeModal')" class="btn btn-secondary">
+                            ➕ Agregar Calificación
+                        </button>
+
+                        <button onclick="openModal('registerAbsenceModal')" class="btn btn-danger">
+                            🚨 Registrar Falta
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="profile-content">
+
+                    <!-- INFORMACIÓN ACADÉMICA -->
+                    <div class="info-section module-card">
+                        <h3>📊 Información Académica</h3>
+
+                        <div class="academic-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Faltas Totales:</span>
+                                <span class="stat-value" id="statFaltas">0</span>
+                            </div>
+
+                            <div class="stat-item">
+                                <span class="stat-label">Materias Reprobadas:</span>
+                                <span class="stat-value" id="statReprobadas">0</span>
+                            </div>
+
+                            <div class="stat-item">
+                                <span class="stat-label">Promedio General:</span>
+                                <span class="stat-value" id="statPromedio">0.0</span>
+                            </div>
+
+                            <div class="stat-item stat-item-risk">
+                                <span class="stat-label">Nivel de Riesgo:</span>
+                                <span class="stat-number" id="statRisk">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HISTORIAL ACADÉMICO -->
+                    <div class="info-section module-card">
+                        <h3>📚 Historial Académico</h3>
+                        <div class="academic-records-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Materia</th>
+                                        <th>Calificación</th>
+                                        <th>Parcial</th>
+                                        <th>Notas</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="academicRecordsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- OBSERVACIONES -->
+                    <div class="info-section module-card">
+                        <h3>📝 Observaciones del Tutor</h3>
+
+                        <div class="academic-records-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Tipo</th>
+                                        <th>Observación</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="observationsBody"></tbody>
+                            </table>
+                        </div>
+
+                        <button onclick="openModal('addObservationModal')"
+                            class="btn btn-secondary btn-small">
+                            📝 Agregar Observación
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CALIFICACIONES -->
+    <div id="addGradeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('addGradeModal')">&times;</span>
+            <h3>➕ Agregar Calificación</h3>
+
+            <form id="addAcademicRecordForm">
+                <label>Materia:</label>
+                <input type="text" id="recordMateria" required>
+
+                <label>Calificación (0-10):</label>
+                <input type="number" step="0.1" min="0" max="10" id="recordCalificacion" required>
+
+                <label>Parcial/Periodo:</label>
+                <input type="text" id="recordParcial" value="P3">
+
+                <label>Observaciones:</label>
+                <textarea id="recordObservaciones"></textarea>
+
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL FALTAS -->
+    <div id="registerAbsenceModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('registerAbsenceModal')">&times;</span>
+            <h3>🚨 Registrar Faltas</h3>
+
+            <form id="absenceForm" onsubmit="handleRegisterAbsence(event)">
+                <label>Número de faltas:</label>
+                <input type="number" id="absenceCount" min="1" value="1" required>
+
+                <label>Materia:</label>
+                <input type="text" id="absenceSubject">
+
+                <label>Notas:</label>
+                <textarea id="absenceNotes"></textarea>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-danger">➕ Agregar</button>
+
+                    <button type="button" class="btn btn-secondary"
+                        onclick="removeAbsence(localStorage.getItem('currentStudentId'),
+                        parseInt(document.getElementById('absenceCount').value) || 1,
+                        {subject: document.getElementById('absenceSubject').value,
+                        notes: document.getElementById('absenceNotes').value})">
+                        ➖ Quitar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL OBSERVACIONES -->
+    <div id="addObservationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('addObservationModal')">&times;</span>
+            <h3>📝 Agregar Observación</h3>
+
+            <form id="addObservationForm">
+                <label>Tipo:</label>
+                <select id="observationTipo">
+                    <option value="general">Académico</option>
+                    <option value="conducta">Conductual</option>
+                    <option value="academica">Emocional</option>
+                    <option value="cita-padres">Cita con Padres</option>
+                </select>
+
+                <label>Observación:</label>
+                <textarea id="observationText" required></textarea>
+
+                <button type="submit" class="btn btn-primary">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

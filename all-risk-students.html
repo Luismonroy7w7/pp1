@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todos los Alumnos en Riesgo</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        
+        .risk-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #dcdde1;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .critico {
+            background-color: #ffcccc;
+        }
+
+        .alto {
+            background-color: #ffe5cc;
+        }
+
+        .moderado {
+            background-color: #fff5cc;
+        }
+
+        .normal {
+            background-color: #ccffcc;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background-color: #dcdde1;
+            color: #2f3640;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: #c8c9cc;
+        }
+
+        .logo {
+    height: 150px;      
+    width: auto;     
+    margin-right: 10px;
+    vertical-align: middle;
+}
+    </style>
+</head>
+
+<body class="all-risk-page">
+    <div class="container">
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="window.location.href='home.html'" class="btn btn-secondary">Inicio</button>
+                
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="module-card risk-card">
+                <h3>Lista Completa de Alumnos en Riesgo</h3>
+                <div class="risk-table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Matrícula</th>
+                                <th>Nombre</th>
+                                <th>Promedio</th>
+                                <th>Faltas</th>
+                                <th>Observaciones</th>
+                                <th>Reprobadas</th>
+                                <th>Riesgo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allRiskStudentsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">Cargando datos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('usernameDisplay').textContent = localStorage.getItem('currentUser') || 'Tutor';
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        function calcularRiesgo(promedio, faltas, observaciones, reprobadas) {
+            promedio = Number(promedio) || 0;
+            faltas = Number(faltas) || 0;
+            observaciones = Number(observaciones) || 0;
+            reprobadas = Number(reprobadas) || 0;
+
+            if (reprobadas >= 2 || faltas > 3 || observaciones > 3 || promedio < 6) {
+                return { texto: "Crítico", color: "🔴", clase: "critico" };
+            }
+            if (reprobadas === 1 || faltas === 3 || observaciones === 3) {
+                return { texto: "Alto", color: "🟠", clase: "alto" };
+            }
+            if (faltas === 2 || observaciones === 2) {
+                return { texto: "Moderado", color: "🟡", clase: "moderado" };
+            }
+            return { texto: "Normal", color: "🟢", clase: "normal" };
+        }
+
+        function renderRiskList() {
+            const students = JSON.parse(localStorage.getItem("students")) || [];
+            const tableBody = document.getElementById("allRiskStudentsTableBody");
+            tableBody.innerHTML = "";
+
+            const studentsConRiesgo = students.filter(s => {
+                const riesgo = calcularRiesgo(s.promedio, s.faltas, s.observaciones?.length || 0, s.reprobadas);
+                return riesgo.texto !== "Normal";
+            });
+
+            if (studentsConRiesgo.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" class="text-center">No hay alumnos en riesgo</td></tr>`;
+                return;
+            }
+
+            studentsConRiesgo.forEach(s => {
+                const riesgo = calcularRiesgo(s.promedio, s.faltas, s.observaciones?.length || 0, s.reprobadas);
+                const tr = document.createElement("tr");
+                tr.className = riesgo.clase;
+                tr.innerHTML = `
+                    <td>${s.matricula || "-"}</td>
+                    <td>${s.nombre}</td>
+                    <td>${Number(s.promedio || 0).toFixed(2)}</td>
+                    <td>${Number(s.faltas || 0)}</td>
+                    <td>${s.observaciones?.length || 0}</td>
+                    <td>${s.reprobadas || 0}</td>
+                    <td>${riesgo.color} ${riesgo.texto}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        renderRiskList();
+    </script>
+</body>
+</html>

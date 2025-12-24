@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                
+
+    <title>Iniciar Sesión </title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body id="login-page"> 
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                
+                            <img src="logo.png" alt="Logo TutorOne" class="logo">
+
+                <p>Sistema de Gestión Tutorial</p>
+            </div>
+            
+            <div id="login-alert" class="alert" style="display: none;"></div>
+            
+            <form id="login-form" class="login-form"> 
+                <div class="form-group">
+                    <label for="username" class="form-label">Usuario</label>
+                    <input type="text" id="username" name="username" class="form-input" placeholder="Ingresa tu usuario" required> 
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <div class="password-input-container">
+                        <input type="password" id="password" name="password" class="form-input password-input" placeholder="Ingresa tu contraseña" required> 
+                        
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                            <span class="eye-icon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">
+                    <span class="btn-text">Iniciar Sesión</span>
+                    <span class="btn-loader" style="display: none;">⏳</span>
+                </button>
+            </form>
+            
+            <div class="login-footer">
+                <p>¿No tienes cuenta? <a href="register.html" class="register-link">Regístrate aquí</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

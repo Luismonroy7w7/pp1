@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - TutorOne</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-grid-small {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-list,
+        #riskPreviewList,
+        #inboxList {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card-footer-small {
+            margin-top: 10px;
+            text-align: right;
+        }
+
+        .btn-small {
+            font-size: 0.85em;
+            padding: 5px 10px;
+        }
+    </style>
+</head>
+
+<body class="home-page">
+    <div class="container">
+
+        <div class="header">
+            <img src="logo.png" alt="Logo TutorOne" class="logo">
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <h2>Panel Principal</h2>
+            <div class="modules-grid">
+
+                <!-- KPIs -->
+                <div class="module-card stat-kpis">
+                    <h3>📊 Datos Rápidos del Grupo</h3>
+                    <div class="stats-grid-small">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Alumnos:</span>
+                            <strong class="stat-number" id="homeTotalAlumnos">0</strong>
+                        </div>
+                        <div class="stat-item risk">
+                            <span class="stat-label">Alumnos en Riesgo:</span>
+                            <strong class="stat-number" id="homeAlumnosRiesgo">0</strong>
+                        </div>
+                        <div class="stat-item success">
+                            <span class="stat-label">Promedio General:</span>
+                            <strong class="stat-number" id="homePromedioGeneral">0.00</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total Faltas:</span>
+                            <strong class="stat-number" id="homeTotalFaltas">0</strong>
+                        </div>
+                    </div>
+                    <div class="card-footer-small">
+                        <button onclick="window.location.href='students.html'"
+                            class="btn btn-primary btn-small">Gestionar Alumnos</button>
+                    </div>
+                </div>
+
+                <!-- Alumnos en riesgo -->
+                <div class="module-card risk-card">
+                    <h3>⚠️ Alumnos con Mayor Riesgo</h3>
+                    <ul id="riskPreviewList"></ul>
+                    <div class="card-footer-small">
+                        <button onclick="window.location.href='all-risk-students.html'"
+                            class="btn btn-primary btn-small">Ver todos los alumnos en riesgo</button>
+                    </div>
+                </div>
+
+                <!-- Próximas Entregas / Eventos -->
+                <div class="module-card">
+                    <h3>📚 Próximas Entregas / Eventos</h3>
+                    <ul id="homeEventList" class="calendar-list"></ul>
+                    <form id="addHomeEventForm" class="mt-2">
+                        <input type="date" id="homeEventDate" required />
+                        <input type="text" id="homeEventText" placeholder="Descripción del evento" required />
+                        <button type="submit" class="btn btn-primary btn-small">Agregar</button>
+                    </form>
+                    <div class="card-footer-small">
+                        <button onclick="window.location.href='calendar.html'" class="btn btn-primary btn-small">Ver
+                            Calendario Completo</button>
+                    </div>
+                </div>
+
+
+                <!-- Mini Buzón -->
+                <div class="module-card">
+                    <h3>📧 Mensajes Recibidos</h3>
+                    <ul id="inboxList"></ul>
+                    <p style="font-size:0.9em;color:gray;">Solo se muestran mensajes de
+                        <strong>alumno.lgmonroy@gmail.com</strong>.
+                    </p>
+                </div>
+
+            
+                <!-- SINATA -->
+                <div class="module-card">
+                    <h3>🖥️ SINATA</h3>
+                    <p>Accede a herramientas y reportes académicos integrados.</p>
+                    <div class="card-footer-small">
+                        <button onclick="window.location.href='sinata.html'" class="btn btn-primary btn-small">Ir a
+                            SINATA</button>
+                    </div>
+                </div>
+
+                <!-- Actividades -->
+                <div class="module-card">
+                    <h3>📝 Actividades</h3>
+                    <button onclick="window.location.href='act.html'" class="btn btn-primary btn-small">Ir a
+                        Actividades</button>
+                </div>
+
+                <!-- Padres de Familia -->
+                <div class="module-card">
+                    <h3>👨‍👩‍👧‍👦 Padres de Familia</h3>
+                    <button onclick="window.location.href='parents.html'" class="btn btn-primary btn-small">Ir a Padres
+                        de Familia</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('usernameDisplay').textContent = localStorage.getItem('currentUser') || 'Tutor';
+
+        function aplicarColorRiesgo() {
+    const items = document.querySelectorAll("#riskPreviewList li");
+    items.forEach(li => {
+
+        const texto = li.textContent;
+        const re = /Prom: (\d+(\.\d+)?)/;
+        const promedioMatch = texto.match(re);
+        const promedio = promedioMatch ? Number(promedioMatch[1]) : 0;
+
+        const faltasMatch = texto.match(/Faltas: (\d+)/);
+        const faltas = faltasMatch ? Number(faltasMatch[1]) : 0;
+
+        const reprobadasMatch = texto.match(/Reprobadas: (\d+)/);
+        const reprobadas = reprobadasMatch ? Number(reprobadasMatch[1]) : 0;
+
+        const observaciones = 0;
+
+        const riesgo = calcularRiesgo(promedio, faltas, observaciones, reprobadas);
+
+        li.style.color = riesgo.color === "🔴" ? "#e84118" :
+                         riesgo.color === "🟠" ? "#e67e22" :
+                         riesgo.color === "🟡" ? "#f1c40f" : "#2ecc71";
+    });
+}
+
+aplicarColorRiesgo();
+
+        let upcomingEvents = JSON.parse(localStorage.getItem("events")) || [];
+        const homeEventList = document.getElementById("homeEventList");
+        const form = document.getElementById("addHomeEventForm");
+        const dateInput = document.getElementById("homeEventDate");
+        const textInput = document.getElementById("homeEventText");
+
+        function renderEvents() {
+            homeEventList.innerHTML = '';
+            if (upcomingEvents.length === 0) {
+                homeEventList.innerHTML = '<li>No hay eventos programados.</li>';
+            } else {
+                upcomingEvents.forEach(event => {
+                    const li = document.createElement('li');
+                    li.textContent = `${event.text} (${event.date})`;
+                    homeEventList.appendChild(li);
+                });
+            }
+        }
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const newEvent = { date: dateInput.value, text: textInput.value };
+            upcomingEvents.push(newEvent);
+            localStorage.setItem("events", JSON.stringify(upcomingEvents));
+            renderEvents();
+            dateInput.value = "";
+            textInput.value = "";
+        });
+
+        renderEvents();
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+        async function cargarUltimoCorreo() {
+            const inboxList = document.getElementById("inboxList");
+            try {
+                const res = await fetch("https://script.google.com/macros/s/AKfycbzgyT4X91QNmlMBz6Y-BHFstVh61vjoAl-OB2c88Ai4NmRq_mAQAR8HTUqL93AL0aOcYg/exec");
+                const data = await res.json();
+                inboxList.innerHTML = "";
+                if (!data || data.length === 0) {
+                    inboxList.innerHTML = "<li>No hay mensajes.</li>";
+                    return;
+                }
+                const correo = data[0];
+                const from = correo.from || "(Sin remitente)";
+                const subject = correo.subject?.trim() !== "" ? correo.subject : "(Sin asunto)";
+                const body = correo.body?.trim() !== "" ? correo.body : "(Sin mensaje)";
+                const li = document.createElement("li");
+                li.innerHTML = `<strong>📩 De:</strong> ${from}<br>
+                                <strong>📝 Asunto:</strong> ${subject}<br>
+                                <strong>💬 Mensaje:</strong> ${body}`;
+                inboxList.appendChild(li);
+            } catch (err) {
+                inboxList.innerHTML = `<li>❌ Error: ${err.message}</li>`;
+            }
+        }
+
+        cargarUltimoCorreo();
+        setInterval(cargarUltimoCorreo, 30000);
+    </script>
+</body>
+
+</html>

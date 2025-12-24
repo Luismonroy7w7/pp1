@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <img src="logo.png" alt="Logo TutorOne" class="logo">
+
+    <title>Calendario y Eventos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="calendar-page">
+    <div class="container">
+        <div class="header">
+            <h1> Calendario y Eventos</h1>
+            <div class="user-info">
+                Bienvenido, <strong id="usernameDisplay">Tutor</strong>
+                <button onclick="window.location.href='home.html'" class="btn btn-secondary">Inicio</button>
+<!-- 
+                <button onclick="logout()" class="btn btn-secondary">Cerrar Sesión</button>
+                 -->            </div>
+        </div>
+
+        <div id="message" class="alert" style="display: none;"></div>
+
+        <div class="dashboard">
+            <div class="modules-grid">
+
+                <div class="module-card">
+                    <h3>➕ Agregar Evento / Aviso</h3>
+                    <form id="addEventForm" class="form-inline">
+                        <input type="datetime-local" id="eventDate" required />
+                        <input type="text" id="eventText" placeholder="Descripción del aviso" required />
+                        <button type="submit" class="btn btn-primary btn-small">Agregar</button>
+                    </form>
+                </div>
+
+                <div class="module-card">
+                    <h3>📚 Próximos Eventos</h3>
+                    <ul id="eventList" class="calendar-list"></ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('usernameDisplay').textContent =
+            localStorage.getItem('currentUser') || 'Tutor';
+
+        const addEventForm = document.getElementById('addEventForm');
+        const eventList = document.getElementById('eventList');
+
+        let events = JSON.parse(localStorage.getItem('events')) || [];
+
+        function renderEvents() {
+            eventList.innerHTML = '';
+            if (events.length === 0) {
+                eventList.innerHTML = '<li>No hay eventos programados.</li>';
+            } else {
+                events.forEach((event, index) => {
+                    const li = document.createElement('li');
+                    li.classList.add('event-item', 'module-card');
+
+                    const d = new Date(event.date);
+                    const fecha = isNaN(d) ? "" : d.toLocaleString();
+
+                    li.innerHTML = `
+                <span>${event.text || ''} ${fecha ? '(' + fecha + ')' : ''}</span>
+                <button class="btn btn-danger btn-small" onclick="deleteEvent(${index})">Eliminar</button>
+            `;
+                    eventList.appendChild(li);
+                });
+            }
+        }
+
+        function deleteEvent(index) {
+            events.splice(index, 1);
+            localStorage.setItem('events', JSON.stringify(events));
+            renderEvents();
+        }
+
+        addEventForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const rawDate = document.getElementById('eventDate').value;
+            const date = new Date(rawDate).toISOString();
+
+            const text = document.getElementById('eventText').value;
+            if (date && text) {
+                events.push({ date, text });
+                localStorage.setItem('events', JSON.stringify(events));
+                renderEvents();
+                addEventForm.reset();
+            }
+        });
+
+        renderEvents();
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+
+
+    </script>
+</body>
+
+</html>
